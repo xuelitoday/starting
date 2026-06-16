@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+data/
+*.db
+*.sqlite
+*.log
+~$*
+rendered_ai_report/
+rendered_ai_report_4/

@@ -1,0 +1,90 @@
+{
+  "dedup_window_seconds": 300,
+  "receivers": [
+    {
+      "name": "console",
+      "type": "console"
+    },
+    {
+      "name": "default-webhook",
+      "type": "webhook",
+      "url_env": "ALERT_NOTIFY_WEBHOOK",
+      "timeout_seconds": 4,
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    }
+  ],
+  "default_actions": [
+    {
+      "type": "notify",
+      "receiver": "console"
+    }
+  ],
+  "silences": [
+    {
+      "name": "example-maintenance-window",
+      "active_until": "2099-01-01T00:00:00+00:00",
+      "match": {
+        "label_equals": {
+          "maintenance": "true"
+        }
+      }
+    }
+  ],
+  "rules": [
+    {
+      "name": "cloudmonitor-critical",
+      "match": {
+        "source": "aliyun.cloudmonitor.threshold",
+        "severity_in": ["critical", "warning"],
+        "status": "firing"
+      },
+      "actions": [
+        {
+          "type": "tag",
+          "tags": ["cloudmonitor", "needs-human"]
+        },
+        {
+          "type": "notify",
+          "receiver": "default-webhook"
+        }
+      ]
+    },
+    {
+      "name": "ecs-cpu-or-memory",
+      "match": {
+        "product": "acs_ecs",
+        "metric_contains": "utilization",
+        "status": "firing"
+      },
+      "actions": [
+        {
+          "type": "tag",
+          "tags": ["ecs", "capacity"]
+        },
+        {
+          "type": "notify",
+          "receiver": "default-webhook"
+        }
+      ]
+    },
+    {
+      "name": "sls-alerts",
+      "match": {
+        "source_in": ["aliyun.sls", "acs.sls.alert"],
+        "status": "firing"
+      },
+      "actions": [
+        {
+          "type": "tag",
+          "tags": ["sls"]
+        },
+        {
+          "type": "notify",
+          "receiver": "default-webhook"
+        }
+      ]
+    }
+  ]
+}

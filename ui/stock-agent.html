@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI产业链股票研究 Agent</title>
+    <link rel="stylesheet" href="/assets/stock-agent.css?v=single-stock-desk-20260616" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  </head>
+  <body>
+    <div class="agent-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">AI</div>
+          <div>
+            <h1>产业链股票研究</h1>
+            <p>Value · Bottleneck · Trend</p>
+          </div>
+        </div>
+
+        <label class="search-box">
+          <i data-lucide="search"></i>
+          <input id="stockSearch" type="search" placeholder="股票 / 环节 / 评级" />
+        </label>
+
+        <section class="add-stock-card">
+          <div class="side-title">
+            <span>添加股票</span>
+            <i data-lucide="plus-circle"></i>
+          </div>
+          <div class="add-stock-form">
+            <input id="newStockName" type="text" placeholder="名称，如 特变电工" />
+            <input id="newStockCode" type="text" placeholder="代码，如 600089" />
+            <select id="newStockIndustry" aria-label="行业分类"></select>
+            <button class="secondary-btn" id="addStockButton">
+              <i data-lucide="plus"></i>
+              加入研究池
+            </button>
+            <small id="addStockStatus">本地保存，刷新不丢</small>
+          </div>
+        </section>
+
+        <div class="side-section">
+          <div class="side-title">
+            <span>行业分类</span>
+            <b id="industryTotal">--</b>
+          </div>
+          <div class="industry-filters" id="industryFilters"></div>
+        </div>
+
+        <div class="side-section">
+          <div class="side-title">
+            <span>研究池</span>
+            <button class="icon-btn" id="refreshMock" title="刷新面板">
+              <i data-lucide="refresh-cw"></i>
+            </button>
+          </div>
+          <div class="watchlist" id="watchlist"></div>
+        </div>
+
+        <div class="source-card">
+          <div class="source-head">
+            <i data-lucide="database"></i>
+            <strong>数据状态</strong>
+          </div>
+          <div class="source-row ok"><span>模型接口</span><b id="modelStatus">检测中</b></div>
+          <div class="source-row ok"><span>行情/财务</span><b>可接入</b></div>
+          <div class="source-row gated"><span>雪球大 V</span><b>需授权</b></div>
+          <div class="source-row gated"><span>百度指数</span><b>本地估算</b></div>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div class="title-cluster">
+            <div class="eyebrow">AI Supply Chain Research Desk</div>
+            <h2 id="stockTitle">--</h2>
+          </div>
+          <div class="top-actions">
+            <div class="segmented" id="horizonToggle">
+              <button class="active" data-horizon="long">长期</button>
+              <button data-horizon="trend">趋势</button>
+              <button data-horizon="risk">风险</button>
+            </div>
+            <button class="primary-btn" id="runAgent">
+              <i data-lucide="sparkles"></i>
+              生成
+            </button>
+          </div>
+        </header>
+
+        <section class="command-panel">
+          <label class="prompt-box">
+            <span>研究任务</span>
+            <textarea id="agentPrompt" rows="2" placeholder="从创始人、文化、壁垒、订单、估值赔率和趋势位置分析是否适合长期跟踪。"></textarea>
+          </label>
+          <div class="composer-actions">
+            <button class="secondary-btn" id="fillDeepPrompt">
+              <i data-lucide="wand-sparkles"></i>
+              模板
+            </button>
+            <button class="primary-btn" id="runAgentComposer">
+              <i data-lucide="send"></i>
+              调用 Agent
+            </button>
+          </div>
+        </section>
+
+        <section class="metric-strip">
+          <article class="metric-card">
+            <span>市值</span>
+            <strong id="marketCap">--</strong>
+            <small id="valuationLine">--</small>
+          </article>
+          <article class="metric-card">
+            <span>60日</span>
+            <strong id="trend60">--</strong>
+            <small id="trendYtd">--</small>
+          </article>
+          <article class="metric-card">
+            <span>雪球热度</span>
+            <strong id="xueqiuHeat">--</strong>
+            <small id="commentLine">--</small>
+          </article>
+          <article class="metric-card">
+            <span>百度指数</span>
+            <strong id="baiduIndex">--</strong>
+            <small id="baiduTrend">--</small>
+          </article>
+        </section>
+
+        <section class="dashboard-grid">
+          <div class="main-column">
+            <article class="verdict-panel">
+              <div class="verdict-top">
+                <span class="rating-pill" id="ratingPill">--</span>
+                <span class="stage-pill" id="stagePill">--</span>
+              </div>
+              <h3 id="verdictTitle">--</h3>
+              <p id="verdictText">--</p>
+              <div class="action-strip" id="actionStrip"></div>
+            </article>
+
+            <section class="tabbed-panel">
+              <nav class="tabs" id="detailTabs" aria-label="研究维度">
+                <button class="active" data-tab="overview">
+                  <i data-lucide="layout-dashboard"></i>
+                  总览
+                </button>
+                <button data-tab="chain">
+                  <i data-lucide="network"></i>
+                  产业链
+                </button>
+                <button data-tab="market">
+                  <i data-lucide="line-chart"></i>
+                  市场
+                </button>
+                <button data-tab="valuation">
+                  <i data-lucide="calculator"></i>
+                  估值
+                </button>
+                <button data-tab="risk">
+                  <i data-lucide="shield-alert"></i>
+                  风险
+                </button>
+                <button data-tab="ops">
+                  <i data-lucide="shield-check"></i>
+                  操作系统
+                </button>
+              </nav>
+
+              <div class="tab-panel active" data-panel="overview">
+                <div class="overview-panel" id="overviewPanel"></div>
+              </div>
+
+              <div class="tab-panel" data-panel="chain">
+                <div class="split-panel">
+                  <div>
+                    <div class="section-label">产业链定位</div>
+                    <div class="chain-map" id="chainMap"></div>
+                  </div>
+                  <div>
+                    <div class="section-label">评分雷达</div>
+                    <canvas id="scoreRadar" width="500" height="250"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-panel" data-panel="market">
+                <div class="market-grid">
+                  <div>
+                    <div class="section-label">雪球热度 / 百度指数趋势</div>
+                    <canvas id="trendChart" width="720" height="300"></canvas>
+                  </div>
+                  <div class="stack-box">
+                    <div class="section-label">资金与情绪</div>
+                    <div class="heat-stack" id="heatStack"></div>
+                  </div>
+                  <div class="stack-box wide">
+                    <div class="section-label">雪球大 V 观点</div>
+                    <div class="influencer-list" id="influencerList"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tab-panel" data-panel="valuation">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>情景</th>
+                        <th>收入假设</th>
+                        <th>利润假设</th>
+                        <th>估值</th>
+                        <th>市值空间</th>
+                      </tr>
+                    </thead>
+                    <tbody id="valuationBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="tab-panel" data-panel="risk">
+                <div class="risk-grid">
+                  <div class="evidence-grid" id="evidenceGrid"></div>
+                  <div class="strategy-grid" id="strategyGrid"></div>
+                </div>
+              </div>
+
+              <div class="tab-panel" data-panel="ops">
+                <div class="operating-system-panel" id="operatingSystemPanel"></div>
+              </div>
+            </section>
+          </div>
+
+          <aside class="right-column">
+            <section class="agent-answer" id="agentAnswerPanel">
+              <div class="answer-head">
+                <div>
+                  <h3>Agent 结果</h3>
+                  <p id="answerMeta">等待研究任务</p>
+                </div>
+                <i data-lucide="bot"></i>
+              </div>
+              <pre id="agentAnswer">等待调用。</pre>
+            </section>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <script src="/assets/stock-agent.js?v=single-stock-desk-20260616"></script>
+  </body>
+</html>

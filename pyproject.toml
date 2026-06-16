@@ -1,0 +1,13 @@
+[project]
+name = "aliyun-alert-agent"
+version = "0.1.0"
+description = "Webhook based alert handling agent for Alibaba Cloud alerts"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.111",
+  "uvicorn[standard]>=0.29"
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

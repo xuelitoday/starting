@@ -1,0 +1,22 @@
+{
+  "resourceId": "acs:ecs:cn-hangzhou:1234567890123456:instance/i-demo123",
+  "product": "ECS",
+  "ver": "1.0",
+  "instanceName": "demo-ecs-01",
+  "level": "INFO",
+  "groupId": "",
+  "eventType": "StatusNotification",
+  "userId": "1234567890123456",
+  "content": {
+    "resourceId": "i-demo123",
+    "instanceName": "demo-ecs-01",
+    "state": "Deleted",
+    "resourceType": "ALIYUN::ECS::Instance"
+  },
+  "regionId": "cn-hangzhou",
+  "eventTime": "20230217T103516.475+0800",
+  "name": "Instance:StateChange",
+  "ruleName": "ECS事件告警",
+  "id": "bd5f9913-ec1d-412b-ace3-7a3618d7demo",
+  "status": "Normal"
+}

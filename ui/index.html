@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>阿里云告警工作台</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand-block">
+          <div class="brand-mark" aria-hidden="true">A</div>
+          <div>
+            <h1>阿里云告警工作台</h1>
+            <div class="subline">
+              <span class="status-dot" id="healthDot"></span>
+              <span id="healthText">连接中</span>
+              <span class="divider"></span>
+              <span id="lastSeen">最近告警 --</span>
+            </div>
+          </div>
+        </div>
+        <nav class="view-tabs" aria-label="视图切换">
+          <button class="tab-button active" data-view="alerts">告警</button>
+          <button class="tab-button" data-view="hosts">主机</button>
+          <button class="tab-button" data-view="integrations">接入</button>
+        </nav>
+        <div class="top-actions">
+          <label class="auto-refresh">
+            <input type="checkbox" id="autoRefresh" checked />
+            <span>自动刷新</span>
+          </label>
+          <button class="icon-button" id="refreshButton" title="刷新" aria-label="刷新">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+              <path d="M21 3v6h-6" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="summary-grid" aria-label="告警摘要">
+          <article class="metric-tile">
+            <span class="metric-label">活跃告警</span>
+            <strong id="metricFiring">0</strong>
+            <small id="metricCritical">Critical 0</small>
+          </article>
+          <article class="metric-tile">
+            <span class="metric-label">已确认</span>
+            <strong id="metricAcked">0</strong>
+            <small id="metricResolved">Resolved 0</small>
+          </article>
+          <article class="metric-tile">
+            <span class="metric-label">主机/资源</span>
+            <strong id="metricHosts">0</strong>
+            <small id="metricOccurrences">触发 0 次</small>
+          </article>
+          <article class="metric-tile">
+            <span class="metric-label">接入源</span>
+            <strong id="metricSources">0</strong>
+            <small id="metricProducts">产品 0 类</small>
+          </article>
+        </section>
+
+        <section class="view-section active" id="alertsView">
+          <div class="work-grid">
+            <section class="panel alerts-panel">
+              <div class="panel-head">
+                <div>
+                  <h2>告警队列</h2>
+                  <p id="alertCount">0 条</p>
+                </div>
+                <div class="filters">
+                  <div class="segmented" id="statusFilter">
+                    <button class="active" data-status="">全部</button>
+                    <button data-status="firing">活跃</button>
+                    <button data-status="resolved">已恢复</button>
+                  </div>
+                  <select id="severityFilter" aria-label="严重级别">
+                    <option value="">全部级别</option>
+                    <option value="critical">Critical</option>
+                    <option value="warning">Warning</option>
+                    <option value="info">Info</option>
+                    <option value="unknown">Unknown</option>
+                  </select>
+                  <input id="alertSearch" type="search" placeholder="搜索标题、主机、指标" />
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>状态</th>
+                      <th>告警</th>
+                      <th>主机/资源</th>
+                      <th>来源</th>
+                      <th>次数</th>
+                      <th>最近</th>
+                    </tr>
+                  </thead>
+                  <tbody id="alertsBody"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <aside class="panel detail-panel" id="alertDetail">
+              <div class="panel-head compact">
+                <div>
+                  <h2>告警详情</h2>
+                  <p id="detailId">未选择</p>
+                </div>
+                <div class="detail-actions">
+                  <button id="ackButton" disabled>确认</button>
+                  <button id="resolveButton" disabled>恢复</button>
+                </div>
+              </div>
+              <div class="detail-empty" id="detailEmpty">从左侧选择一条告警</div>
+              <div class="detail-content hidden" id="detailContent">
+                <div class="severity-row">
+                  <span class="badge" id="detailSeverity">unknown</span>
+                  <span class="badge muted" id="detailStatus">unknown</span>
+                </div>
+                <h3 id="detailTitle">--</h3>
+                <p id="detailDesc"></p>
+                <dl class="detail-list">
+                  <div><dt>主机/资源</dt><dd id="detailResource">--</dd></div>
+                  <div><dt>产品</dt><dd id="detailProduct">--</dd></div>
+                  <div><dt>地域</dt><dd id="detailRegion">--</dd></div>
+                  <div><dt>指标</dt><dd id="detailMetric">--</dd></div>
+                  <div><dt>接收时间</dt><dd id="detailSeen">--</dd></div>
+                  <div><dt>处理人</dt><dd id="detailAck">--</dd></div>
+                </dl>
+                <div class="json-block">
+                  <div class="json-title">Labels</div>
+                  <pre id="detailLabels">{}</pre>
+                </div>
+                <div class="json-block">
+                  <div class="json-title">Annotations</div>
+                  <pre id="detailAnnotations">{}</pre>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view-section" id="hostsView">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>主机与资源</h2>
+                <p id="hostCount">0 个</p>
+              </div>
+              <input id="hostSearch" type="search" placeholder="搜索主机、实例、地域" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>健康</th>
+                    <th>主机/资源</th>
+                    <th>产品</th>
+                    <th>地域</th>
+                    <th>活跃</th>
+                    <th>累计</th>
+                    <th>最近告警</th>
+                  </tr>
+                </thead>
+                <tbody id="hostsBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <section class="view-section" id="integrationsView">
+          <div class="integration-layout">
+            <section class="panel">
+              <div class="panel-head compact">
+                <div>
+                  <h2>阿里云回调</h2>
+                  <p id="integrationBase">--</p>
+                </div>
+              </div>
+              <div class="endpoint-list" id="endpointList"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head compact">
+                <div>
+                  <h2>通知与规则</h2>
+                  <p id="receiverCount">0 个接收器</p>
+                </div>
+              </div>
+              <div class="receiver-list" id="receiverList"></div>
+              <div class="rule-list">
+                <h3>规则</h3>
+                <div id="ruleList"></div>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/assets/app.js"></script>
+  </body>
+</html>

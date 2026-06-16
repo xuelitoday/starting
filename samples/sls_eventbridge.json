@@ -1,0 +1,24 @@
+{
+  "id": "evt-demo-001",
+  "source": "acs.sls.alert",
+  "specversion": "1.0",
+  "type": "sls:AlertEvent:Firing",
+  "datacontenttype": "application/json",
+  "subject": "prod/nginx-error-rate",
+  "time": "2026-05-14T08:00:00Z",
+  "data": {
+    "alert_name": "nginx 5xx error rate high",
+    "severity": "critical",
+    "project": "prod-logs",
+    "logstore": "nginx",
+    "message": "5xx rate is above threshold",
+    "labels": {
+      "service": "gateway",
+      "team": "sre"
+    },
+    "annotations": {
+      "summary": "Nginx 5xx rate too high"
+    },
+    "query_url": "https://sls.console.aliyun.com/"
+  }
+}
